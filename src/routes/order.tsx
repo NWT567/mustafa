@@ -251,9 +251,21 @@ const STORE_LOCATIONS: StoreLocation[] = [
   },
 ];
 
+// Hours are local to the stores, so the server and every visitor must read the
+// clock in the stores' time zone instead of their own.
+const storeClock = new Intl.DateTimeFormat("en-US", {
+  timeZone: "America/Chicago",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
 function isStoreOpen(store: StoreLocation, now: Date) {
   if (store.open24Hours) return true;
-  const minutes = now.getHours() * 60 + now.getMinutes();
+  const parts = storeClock.formatToParts(now);
+  const read = (type: "hour" | "minute") =>
+    Number(parts.find((part) => part.type === type)?.value ?? 0);
+  const minutes = read("hour") * 60 + read("minute");
   return minutes >= store.openMinutes && minutes < store.closeMinutes;
 }
 
