@@ -46,7 +46,7 @@ function Index() {
 function Hero() {
   return (
     <section className="relative mx-auto max-w-7xl px-5 pb-24 pt-40 sm:px-8 lg:pt-48">
-      <div className="grid grid-cols-12 items-center gap-8">
+      <div className="grid grid-cols-12 items-center gap-y-8 lg:gap-x-8">
         {/* Left - editorial headline */}
         <div className="col-span-12 lg:col-span-7">
           <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-border bg-card/80 px-3 py-1 text-[11px] uppercase tracking-[0.25em] text-gold-ink">
@@ -251,7 +251,7 @@ function SignatureSection() {
       id="story"
       className="relative mx-auto max-w-7xl px-5 py-32 sm:px-8"
     >
-      <div className="grid grid-cols-12 gap-8">
+      <div className="grid grid-cols-12 gap-y-8 lg:gap-x-8">
         <div className="col-span-12 lg:col-span-4">
           <div className="relative min-h-[32rem] overflow-hidden rounded-[2.5rem] border border-border bg-card shadow-luxury">
             <video
@@ -551,8 +551,8 @@ function GallerySection() {
           </a>
         </div>
 
-        <div className="-mx-5 mt-10 overflow-x-auto px-5 pb-8 sm:-mx-8 sm:px-8">
-          <div className="mx-auto flex w-max min-w-full items-start gap-5 xl:justify-between">
+        <div className="mt-10 pb-8">
+          <div className="flex flex-wrap items-start justify-center gap-x-5 gap-y-8">
             {BESTSELLERS.map((product, index) => (
               <GalleryCard
                 key={product.productId}
@@ -587,7 +587,7 @@ function GalleryCard({
   return (
     <article
       data-no-motion
-      className="bestseller-hanger relative w-64 shrink-0 pt-24 xl:w-56 2xl:w-60"
+      className="bestseller-hanger relative w-64 max-w-full shrink-0 pt-24 xl:w-56 2xl:w-60"
     >
       <div
         className="pointer-events-none absolute left-1/2 top-0 z-0 h-24 w-24 -translate-x-1/2"
@@ -649,7 +649,7 @@ function GalleryCard({
                 event.stopPropagation();
                 onFlip();
               }}
-              className="absolute right-5 top-5 grid h-8 w-8 place-items-center rounded-full border border-border bg-background/80 text-gold-ink xl:right-4 xl:top-4 xl:h-7 xl:w-7"
+              className="absolute inset-x-0 top-3 mx-auto grid h-8 w-8 place-items-center rounded-full border border-border bg-background/80 text-gold-ink xl:top-2.5 xl:h-7 xl:w-7"
               aria-label={`Show image for ${product.name}`}
             >
               <RotateCcw className="h-3.5 w-3.5" />

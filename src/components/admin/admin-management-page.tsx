@@ -76,10 +76,10 @@ export function AdminEmptyRecords({
         <h2 className="text-base font-semibold text-foreground">{title}</h2>
         <p className="mt-1 text-sm text-muted-foreground">{description}</p>
       </div>
-      <div className="overflow-x-auto">
-        <div className="min-w-[680px]">
+      <div>
+        <div>
           <div
-            className="grid border-b border-border bg-muted/45 px-6 py-3"
+            className="flex flex-wrap gap-x-4 gap-y-2 border-b border-border bg-muted/45 px-5 py-3 sm:grid sm:px-6"
             style={{
               gridTemplateColumns: `repeat(${columns.length}, minmax(0, 1fr))`,
             }}

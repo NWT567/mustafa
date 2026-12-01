@@ -43,6 +43,8 @@ import {
 import { cn } from "@/lib/utils";
 import { playClink, playPour, playSteam, playTap } from "@/lib/coffee-sounds";
 import orderHeroVideo from "../assets/MUSTAFA VIDEOS/UBE LATTE + PERSONA.mp4";
+import FALLBACK_MENU_IMAGE from "../../MUSTAFA PICTURES/3RD/25.jpg";
+import BEVERAGE_MENU_IMAGE from "../../MUSTAFA PICTURES/Image.jpeg";
 import "leaflet/dist/leaflet.css";
 
 export const Route = createFileRoute("/order")({
@@ -149,16 +151,6 @@ type StoreLocation = {
   latitude: number;
   longitude: number;
 };
-
-const FALLBACK_MENU_IMAGE = new URL(
-  "../../MUSTAFA PICTURES/3RD/25.jpg",
-  import.meta.url,
-).href;
-
-const BEVERAGE_MENU_IMAGE = new URL(
-  "../../MUSTAFA PICTURES/Image.jpeg",
-  import.meta.url,
-).href;
 
 const commonsImage = (_file: string, _width = 1400) => FALLBACK_MENU_IMAGE;
 
@@ -694,9 +686,9 @@ function FloatingMenuButton({
   ];
 
   return (
-    <div className="fixed bottom-4 right-4 z-40 sm:bottom-6 sm:right-6">
+    <div className="pointer-events-none fixed bottom-4 right-4 z-40 flex flex-col items-end sm:bottom-6 sm:right-6">
       <div
-        className={`mb-3 w-[min(18rem,calc(100vw-2rem))] rounded-[1.5rem] border border-border bg-background/96 p-3 shadow-luxury backdrop-blur transition-all duration-300 ${open ? "pointer-events-auto translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0"}`}
+        className={`mb-3 w-[min(18rem,calc(100vw-2rem))] rounded-[1.5rem] border border-border bg-background/96 p-3 shadow-luxury backdrop-blur transition-all duration-300 ${open ? "pointer-events-auto visible translate-y-0 opacity-100" : "pointer-events-none invisible translate-y-3 opacity-0"}`}
       >
         <div className="mb-3 flex items-center justify-between">
           <div className="text-[11px] uppercase tracking-[0.24em] text-gold-ink">
@@ -735,7 +727,7 @@ function FloatingMenuButton({
       <button
         type="button"
         onClick={onToggle}
-        className="inline-flex items-center gap-2 rounded-full bg-gradient-to-br from-gold-soft to-caramel px-5 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-espresso shadow-glow transition hover:brightness-110"
+        className="pointer-events-auto inline-flex items-center gap-2 rounded-full bg-gradient-to-br from-gold-soft to-caramel px-5 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-espresso shadow-glow transition hover:brightness-110"
       >
         <CoffeeIcon className="h-4 w-4" />
         Menu
@@ -1831,7 +1823,7 @@ function getSelectionSummary(
 function cleanCartText(value: string) {
   return value
     .replace(/\s+\?\s+/g, " - ")
-    .replace(/\s+[^\s]*[^\x00-\x7F][^\s]*\s+/g, " - ")
+    .replace(/\s+[^\s]*\P{ASCII}[^\s]*\s+/gu, " - ")
     .replace(/\s+-\s+/g, " - ")
     .trim();
 }
@@ -1850,27 +1842,14 @@ const CATEGORIES: {
 
 export function OrderPage() {
   const [active, setActive] = useState<SectionId | "all">("all");
-  const [cart, setCart] = useState<Record<string, CartLine>>(() => {
-    if (typeof window === "undefined") return {};
-    try {
-      return JSON.parse(localStorage.getItem("mchCart") || "{}");
-    } catch {
-      return {};
-    }
-  });
+  const [cart, setCart] = useState<Record<string, CartLine>>({});
   const [userName, setUserName] = useState("");
   const [cartOpen, setCartOpen] = useState(false);
   const [muted, setMuted] = useState(false);
   const [placed, setPlaced] = useState(false);
   const [floatingMenuOpen, setFloatingMenuOpen] = useState(false);
-  const [selectedStoreId, setSelectedStoreId] = useState(() => {
-    if (typeof window === "undefined") return STORE_LOCATIONS[0].id;
-    try {
-      return localStorage.getItem("mchSelectedStore") || STORE_LOCATIONS[0].id;
-    } catch {
-      return STORE_LOCATIONS[0].id;
-    }
-  });
+  const [selectedStoreId, setSelectedStoreId] = useState(STORE_LOCATIONS[0].id);
+  const [restored, setRestored] = useState(false);
   const [timeTick, setTimeTick] = useState(() => Date.now());
   const [customizerItem, setCustomizerItem] = useState<Item | null>(null);
   const [customRequest, setCustomRequest] = useState("");
@@ -1897,17 +1876,31 @@ export function OrderPage() {
     setUserName(localStorage.getItem("mchUserName") || "");
   }, []);
 
+  // Saved choices load after the first render so it matches the server's HTML.
   useEffect(() => {
-    localStorage.setItem("mchCart", JSON.stringify(cart));
-  }, [cart]);
+    try {
+      setCart(JSON.parse(localStorage.getItem("mchCart") || "{}"));
+      const storeId = localStorage.getItem("mchSelectedStore");
+      if (storeId) setSelectedStoreId(storeId);
+    } catch {
+      // Keep the defaults if storage is unavailable or unreadable.
+    }
+    setRestored(true);
+  }, []);
 
   useEffect(() => {
+    if (!restored) return;
+    localStorage.setItem("mchCart", JSON.stringify(cart));
+  }, [cart, restored]);
+
+  useEffect(() => {
+    if (!restored) return;
     try {
       localStorage.setItem("mchSelectedStore", selectedStoreId);
     } catch {
       // Ignore storage failures and keep the selection in memory.
     }
-  }, [selectedStoreId]);
+  }, [selectedStoreId, restored]);
 
   useEffect(() => {
     const timer = window.setInterval(() => setTimeTick(Date.now()), 60000);
@@ -2045,7 +2038,7 @@ export function OrderPage() {
         showSignIn={!isSignedIn}
         extras={
           <>
-            <span className="hidden rounded-full border border-border px-4 py-2 text-xs font-semibold uppercase tracking-[0.15em] text-gold-ink xl:inline-flex">
+            <span className="hidden whitespace-nowrap rounded-full border border-border px-4 py-2 text-xs font-semibold uppercase tracking-[0.15em] text-gold-ink xl:inline-flex">
               {selectedStore.cityState}
             </span>
             <button
@@ -2089,7 +2082,7 @@ export function OrderPage() {
         }
       />
 
-      <main className="mx-auto flex-1 max-w-7xl px-5 pb-32 pt-36 sm:px-8 lg:pt-44">
+      <main className="mx-auto w-full min-w-0 flex-1 max-w-7xl px-5 pb-32 pt-36 sm:px-8 lg:pt-44">
         <VideoHero onPour={sfx.pour} onListen={sfx.steam} />
         <StoreSelectorSection
           stores={storeLocations}

@@ -191,12 +191,20 @@ async function install() {
     });
 
     // 6) Mouse parallax on hero imagery
-    const parallax = document.querySelectorAll<HTMLElement>(
+    // Media that fills a clipped frame must stay put, otherwise moving it
+    // exposes a blank strip along the frame edge. The frame itself can move.
+    const fillsFrame = (el: HTMLElement) =>
+      el.matches("img, video") &&
+      !!el.parentElement &&
+      window.getComputedStyle(el.parentElement).overflowX !== "visible";
+    const movable = (selector: string) =>
+      Array.from(document.querySelectorAll<HTMLElement>(selector)).filter(
+        (el) => !fillsFrame(el),
+      );
+    const parallax = movable(
       "section img:not([data-no-motion]), [data-parallax]:not([data-no-motion])",
     );
-    const scrollParallax = document.querySelectorAll<HTMLElement>(
-      "[data-parallax]:not([data-no-motion])",
-    );
+    const scrollParallax = movable("[data-parallax]:not([data-no-motion])");
     scrollParallax.forEach((el, i) => {
       if (el.dataset.pmScrollParallax) return;
       const rawSpeed = Number.parseFloat(el.dataset.parallaxSpeed ?? "");

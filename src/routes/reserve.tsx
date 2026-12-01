@@ -56,7 +56,7 @@ const TABLES: TableSpec[] = [
     id: "t1",
     name: "Window Nook",
     seats: 2,
-    vibe: "Street-side view ? morning light",
+    vibe: "Street-side view · morning light",
     x: 15,
     y: 25,
     size: 70,
@@ -65,7 +65,7 @@ const TABLES: TableSpec[] = [
     id: "t2",
     name: "Brass Booth",
     seats: 4,
-    vibe: "Velvet booth ? brass lamp",
+    vibe: "Velvet booth · brass lamp",
     x: 38,
     y: 22,
     size: 90,
@@ -75,7 +75,7 @@ const TABLES: TableSpec[] = [
     id: "t3",
     name: "Marble Round",
     seats: 2,
-    vibe: "Marble bar-side ? barista view",
+    vibe: "Marble bar-side · barista view",
     x: 63,
     y: 28,
     size: 70,
@@ -84,7 +84,7 @@ const TABLES: TableSpec[] = [
     id: "t4",
     name: "Gold Alcove",
     seats: 6,
-    vibe: "Private curtain ? gold ceiling",
+    vibe: "Private curtain · gold ceiling",
     x: 84,
     y: 24,
     size: 100,
@@ -94,7 +94,7 @@ const TABLES: TableSpec[] = [
     id: "t5",
     name: "Reading Corner",
     seats: 2,
-    vibe: "Bookshelf wall ? warm lamp",
+    vibe: "Bookshelf wall · warm lamp",
     x: 20,
     y: 62,
     size: 70,
@@ -122,7 +122,7 @@ const TABLES: TableSpec[] = [
     id: "t8",
     name: "Rooftop Suite",
     seats: 8,
-    vibe: "Private terrace ? skyline",
+    vibe: "Private terrace · skyline",
     x: 88,
     y: 70,
     size: 110,
@@ -211,7 +211,7 @@ function ReservePage() {
         <section className="grid grid-cols-1 items-end gap-6 lg:grid-cols-12">
           <div className="lg:col-span-8">
             <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card/80 px-3 py-1 text-[11px] uppercase tracking-[0.25em] text-gold-ink">
-              <Sparkles className="h-3 w-3" /> Reserve ? Live floor plan
+              <Sparkles className="h-3 w-3" /> Reserve · Live floor plan
             </div>
             <h1 className="mt-6 font-display text-[clamp(2.8rem,7vw,6rem)] leading-[0.95] tracking-tight text-foreground">
               Pick your <em className="italic text-gold-gradient">corner.</em>
@@ -494,7 +494,7 @@ function FloorPlan({
       ref={ref}
       onMouseMove={onMove}
       onMouseLeave={reset}
-      className="relative aspect-[4/3] w-full [perspective:1400px]"
+      className="relative aspect-[4/3] w-full [container-type:inline-size] [perspective:1400px]"
       data-parallax
       data-parallax-speed="0.16"
     >
@@ -534,9 +534,11 @@ function FloorPlan({
               className="group absolute -translate-x-1/2 -translate-y-1/2 focus:outline-none"
               style={{
                 left: `${t.x}%`,
-                top: `${t.y}%`,
-                width: t.size,
-                height: t.size,
+                // Narrow floor plans nudge tables down so the top row stays visible.
+                top: `calc(${t.y}% + max(0px, (560px - 100cqw) / 12))`,
+                // Tables shrink with the floor plan so they never overlap on phones.
+                width: `min(${t.size}px, ${t.size / 5.6}cqw)`,
+                height: `min(${t.size}px, ${t.size / 5.6}cqw)`,
                 transform: `translate(-50%, -50%) translateZ(${t.premium ? 40 : 20}px)`,
               }}
             >
@@ -564,8 +566,16 @@ function FloorPlan({
                 )}
               </div>
               {/* Tooltip */}
-              <div className="pointer-events-none absolute left-1/2 top-full mt-2 -translate-x-1/2 whitespace-nowrap rounded-full bg-background/90 px-3 py-1 text-[10px] uppercase tracking-[0.2em] text-foreground opacity-0 backdrop-blur transition group-hover:opacity-100">
-                {t.name} ? {t.taken ? "Taken" : `${t.seats} seats`}
+              <div
+                className={`pointer-events-none absolute top-full mt-2 hidden whitespace-nowrap sm:block rounded-full bg-background/90 px-3 py-1 text-[10px] uppercase tracking-[0.2em] text-foreground opacity-0 backdrop-blur transition group-hover:opacity-100 ${
+                  t.x <= 25
+                    ? "left-0"
+                    : t.x >= 75
+                      ? "right-0"
+                      : "left-1/2 -translate-x-1/2"
+                }`}
+              >
+                {t.name} · {t.taken ? "Taken" : `${t.seats} seats`}
               </div>
             </button>
           );
@@ -579,10 +589,10 @@ function FloorPlan({
 
         {/* Hint chip */}
         <div
-          className="absolute left-4 top-4 rounded-full bg-background/90 px-3 py-1 text-[10px] uppercase tracking-[0.25em] text-gold-ink backdrop-blur"
+          className="absolute left-4 top-4 rounded-full bg-background/90 px-3 py-1 text-[10px] uppercase tracking-[0.25em] text-gold-ink backdrop-blur max-sm:bottom-3 max-sm:top-auto"
           style={{ transform: "translateZ(80px)" }}
         >
-          Tilt ? Tap a table
+          Tilt · Tap a table
         </div>
       </div>
     </div>

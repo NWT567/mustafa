@@ -29,7 +29,7 @@ export function SiteNav({
   const navRef = useRef<HTMLDivElement>(null);
   const [navTilt, setNavTilt] = useState({ x: 0, y: 0 });
   const location = useLocation();
-  const isOrderRoute = location.pathname === "/order";
+  const isOrderRoute = ["/order", "/menu"].includes(location.pathname);
   const links = LINKS;
 
   const handleNavMove = (event: MouseEvent<HTMLDivElement>) => {
@@ -74,7 +74,7 @@ export function SiteNav({
               className="h-10 w-auto max-w-[9.5rem] origin-left transition-transform duration-300 ease-out group-hover:-translate-y-0.5 group-hover:scale-[1.02] motion-reduce:transform-none sm:h-12 sm:max-w-[13rem] lg:h-14"
             />
           </Link>
-          <nav className="hidden items-center justify-center gap-7 text-sm text-muted-foreground lg:flex">
+          <nav className="hidden items-center justify-center gap-3 whitespace-nowrap text-sm text-muted-foreground lg:flex xl:gap-5">
             {links.map((l) => (
               <Link
                 key={l.to}
@@ -95,7 +95,7 @@ export function SiteNav({
             {showSignIn && (
               <Link
                 to="/login"
-                className="hidden rounded-full border border-border px-4 py-2 text-xs uppercase tracking-[0.15em] text-muted-foreground transition-all duration-300 hover:-translate-y-0.5 hover:border-gold hover:text-gold-ink hover:shadow-glow motion-reduce:transform-none sm:inline-flex"
+                className="hidden whitespace-nowrap rounded-full border border-border px-4 py-2 text-xs uppercase tracking-[0.15em] text-muted-foreground transition-all duration-300 hover:-translate-y-0.5 hover:border-gold hover:text-gold-ink hover:shadow-glow motion-reduce:transform-none sm:inline-flex"
               >
                 Sign in
               </Link>
@@ -187,7 +187,7 @@ export function SiteNav({
               </Link>
             )}
             <p className="mt-4 text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
-              Mustafa Coffee House ï¿½ Open 24 Hrs
+              Mustafa Coffee House · Open 24 Hrs
             </p>
           </div>
         </aside>
